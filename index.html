@@ -1,0 +1,1498 @@
+```html
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Schengen EES (90/180) Tır Şoförü Hesaplayıcı — Truck Life Turkey</title>
+    <!-- Google Fonts: Plus Jakarta Sans (Başlıklar) & Inter (Metin ve Rakamlar) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- PDF.js v3.11.174 (Tarayıcı içi, sunucusuz PDF okuma) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        canvas: '#F1F5F9',
+                        ink: '#0F172A',
+                        muted: '#475569',
+                        subtle: '#64748B',
+                        brand: '#1D4ED8',
+                        brandHover: '#1E40AF',
+                    },
+                    boxShadow: {
+                        card: '0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04)',
+                        soft: '0 4px 12px rgba(15, 23, 42, 0.06)',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        /* Tüm sayılarda, tarihlerde ve listelerde jilet gibi hizalama */
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+        body {
+            background-color: #F1F5F9;
+            color: #0F172A;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Mobil dokunma alanları ve odak halkası */
+        button, input[type="date"], input[type="number"] {
+            min-height: 48px;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen pb-10">
+
+    <!-- Toast Bildirim Kutusu (alert() yerine kullanılır) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] px-4 py-3.5 rounded-2xl shadow-xl font-semibold text-sm text-white text-center transition-all duration-300"></div>
+
+    <!-- ÜST BAŞLIK (HEADER) -->
+    <header class="bg-[#0F172A] text-white pt-6 pb-9 px-4 shadow-soft">
+        <div class="max-w-2xl mx-auto">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-[#1D4ED8] flex items-center justify-center shadow-md flex-shrink-0">
+                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.129-.504 1.09-1.124a17.902 17.902 0 0 0-3.213-9.193 2.056 2.056 0 0 0-1.58-.86H14.25M16.5 18.75h-2.25m0-11.177v-.958c0-.568-.422-1.048-.987-1.106a48.554 48.554 0 0 0-10.026 0 1.106 1.106 0 0 0-.987 1.106v7.635m12-6.677v6.677m0 4.5v-4.5m0 0h-12"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="font-display text-xl sm:text-2xl font-extrabold tracking-tight leading-tight text-white">
+                            Schengen EES Hesaplayıcı
+                        </h1>
+                        <div class="inline-flex items-center gap-1.5 mt-1 text-xs font-semibold text-blue-200">
+                            <span>Truck Life Turkey</span>
+                            <span class="opacity-50">•</span>
+                            <span>Ücretsiz Sürücü Aracı</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gizlilik Rozeti -->
+            <div class="mt-4 bg-white/10 border border-white/15 rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 text-xs sm:text-sm text-emerald-300 font-medium">
+                <span class="text-base leading-none flex-shrink-0">🔒</span>
+                <span>Cihaz İçi Hesaplama — Belgeniz sunucuya gönderilmez, T.C. kimlik bilginiz işlenmez.</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- ANA İÇERİK -->
+    <main class="max-w-2xl mx-auto px-4 -mt-5 space-y-4">
+
+        <!-- VERİ GİRİŞ KARTI -->
+        <section class="bg-white rounded-2xl shadow-card border border-[#E2E8F0] p-4 sm:p-5">
+            <!-- Sekme Seçici -->
+            <div class="grid grid-cols-2 gap-1.5 bg-[#F1F5F9] p-1.5 rounded-2xl mb-4">
+                <button id="tabBtnPdf" onclick="switchTab('pdf')" class="px-3 rounded-xl font-display font-bold text-sm transition-all bg-[#0F172A] text-white shadow-sm">
+                    📄 e-Devlet PDF Yükle
+                </button>
+                <button id="tabBtnManual" onclick="switchTab('manual')" class="px-3 rounded-xl font-display font-bold text-sm transition-all text-[#475569] hover:text-[#0F172A]">
+                    ✍️ Elle Sefer Ekle
+                </button>
+            </div>
+
+            <!-- SEKME 1: e-DEVLET PDF YÜKLEME -->
+            <div id="tabPdf" class="space-y-3.5">
+                <label for="pdfInput" class="block cursor-pointer border-2 border-dashed border-[#93C5FD] hover:border-[#1D4ED8] bg-[#EFF6FF]/60 hover:bg-[#EFF6FF] transition-all rounded-2xl p-6 text-center">
+                    <input type="file" id="pdfInput" accept=".pdf,application/pdf" class="hidden" onchange="handlePdfUpload(event)">
+                    <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-[#1D4ED8] text-white shadow-sm mb-3">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/>
+                        </svg>
+                    </div>
+                    <div class="font-display text-lg font-extrabold text-[#0F172A]">e-Devlet PDF Belgesini Seç</div>
+                    <p class="text-sm text-[#475569] mt-1">Yurda Giriş/Çıkış Barkodlu PDF dosyanızı seçin, anında hesaplansın.</p>
+                </label>
+
+                <!-- PDF Durum Kutusu -->
+                <div id="pdfStatus" class="hidden rounded-2xl p-3.5 text-sm font-semibold"></div>
+
+                <!-- Hata Durumunda Açılır Teknik Detay / Ham Metin -->
+                <div id="debugContainer" class="hidden border border-[#FECACA] rounded-2xl overflow-hidden bg-[#FEF2F2]">
+                    <button onclick="toggleDebug()" class="w-full flex items-center justify-between px-4 py-3 text-left font-bold text-[#991B1B] text-xs sm:text-sm">
+                        <span>🔍 Teknik Detay / Ham Metin</span>
+                        <span id="debugArrow">▼</span>
+                    </button>
+                    <pre id="debugRawText" class="hidden p-3.5 bg-[#0F172A] text-emerald-300 text-[11px] overflow-x-auto max-h-60 whitespace-pre-wrap break-words font-mono"></pre>
+                </div>
+
+                <!-- Açılır Rehber: e-Devlet PDF Nasıl Alınır? -->
+                <div class="border border-[#E2E8F0] rounded-2xl overflow-hidden">
+                    <button onclick="toggleGuide()" class="w-full flex items-center justify-between px-4 py-3 bg-[#F8FAFC] hover:bg-[#F1F5F9] text-left font-bold text-[#0F172A] text-sm transition-colors">
+                        <span class="flex items-center gap-2">
+                            <span class="text-base">❓</span>
+                            <span>e-Devlet PDF Belgesi Nasıl Alınır? (4 Adım)</span>
+                        </span>
+                        <svg id="guideChevron" class="w-5 h-5 text-[#64748B] transition-transform duration-200 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                        </svg>
+                    </button>
+                    <div id="guideContent" class="hidden p-4 bg-white border-t border-[#E2E8F0] space-y-3 text-sm text-[#475569]">
+                        <div class="flex items-start gap-3">
+                            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-[#1D4ED8] text-white font-bold flex items-center justify-center text-xs mt-0.5">1</span>
+                            <p>e-Devlet'te arama kutusuna <strong class="text-[#0F172A]">"Yurda Giriş/Çıkış Belge Sorgulama"</strong> yazıp hizmeti açın.</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-[#1D4ED8] text-white font-bold flex items-center justify-center text-xs mt-0.5">2</span>
+                            <p>Başlangıç tarihini mutlaka <strong class="text-[#0F172A]">en az 8 ay öncesi veya yılbaşı</strong> seçip <strong class="text-[#0F172A]">"Sorgula"</strong> deyin.</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-[#1D4ED8] text-white font-bold flex items-center justify-center text-xs mt-0.5">3</span>
+                            <p>Sayfanın altında <strong class="text-[#0F172A]">"Diğer"</strong> seçin, şirket adınızı yazın ve <strong class="text-[#0F172A]">"Barkodlu Belge Oluştur"</strong> butonuna basın.</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="flex-shrink-0 w-6 h-6 rounded-full bg-[#1D4ED8] text-white font-bold flex items-center justify-center text-xs mt-0.5">4</span>
+                            <p><strong class="text-[#0F172A]">"PDF Dosyasını İndir"</strong> ile telefonunuza kaydedin ve yukarıdaki mavi alandan seçin.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEKME 2: ELLE SEFER EKLEME -->
+            <div id="tabManual" class="hidden space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#475569] uppercase tracking-wide mb-1.5">Avrupa'ya Giriş (TR Çıkış)</label>
+                        <input type="date" id="manualEntry" class="w-full px-3.5 py-3 rounded-xl border border-[#CBD5E1] focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none font-semibold text-[#0F172A] bg-[#F8FAFC] tabular-nums">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#475569] uppercase tracking-wide mb-1.5">Türkiye'ye Dönüş (TR Giriş)</label>
+                        <input type="date" id="manualExit" class="w-full px-3.5 py-3 rounded-xl border border-[#CBD5E1] focus:border-[#1D4ED8] focus:ring-2 focus:ring-blue-100 focus:outline-none font-semibold text-[#0F172A] bg-[#F8FAFC] tabular-nums">
+                    </div>
+                </div>
+                <label class="flex items-center gap-2.5 py-1 cursor-pointer select-none">
+                    <input type="checkbox" id="manualOngoing" onchange="toggleManualOngoing()" class="w-5 h-5 rounded accent-[#1D4ED8]">
+                    <span class="text-sm font-semibold text-[#0F172A]">Hâlâ Avrupa'dayım (Henüz dönmedim)</span>
+                </label>
+                <button onclick="addManualTrip()" class="w-full px-4 bg-[#1D4ED8] hover:bg-[#1E40AF] active:scale-[0.99] text-white font-display font-bold rounded-xl shadow-sm transition-all text-base">
+                    + Seferi Listeye Ekle
+                </button>
+            </div>
+
+            <!-- Hızlı İşlem Çubuğu -->
+            <div class="mt-4 pt-4 border-t border-[#E2E8F0] grid grid-cols-2 gap-2.5">
+                <button onclick="loadSampleData()" class="px-3 rounded-xl bg-[#FFFBEB] hover:bg-[#FEF3C7] border border-[#FDE68A] text-[#92400E] font-bold text-xs sm:text-sm transition-colors">
+                    🚛 Örnek Seferlerle Dene
+                </button>
+                <button onclick="clearAllTrips()" class="px-3 rounded-xl bg-[#F8FAFC] hover:bg-[#FEF2F2] border border-[#E2E8F0] hover:border-[#FECACA] text-[#475569] hover:text-[#991B1B] font-bold text-xs sm:text-sm transition-colors">
+                    🗑️ Temizle
+                </button>
+            </div>
+        </section>
+
+        <!-- REFERANS TARİHİ SEÇİCİ -->
+        <section id="refDateSection" class="hidden bg-white rounded-2xl shadow-card border border-[#E2E8F0] p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <div class="text-xs font-bold text-[#64748B] uppercase tracking-wide">Hesaplama Tarihi</div>
+                <div class="text-xs text-[#64748B]">Varsayılan bugündür; istediğiniz günü seçebilirsiniz.</div>
+            </div>
+            <div class="flex items-center gap-2">
+                <input type="date" id="refDateInput" onchange="recalculate()" class="px-3 py-2 rounded-xl border border-[#CBD5E1] font-bold text-sm text-[#0F172A] bg-[#F8FAFC] focus:border-[#1D4ED8] focus:outline-none tabular-nums">
+                <button onclick="resetRefDateToToday()" class="px-3.5 rounded-xl bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[#0F172A] font-bold text-xs">Bugün</button>
+            </div>
+        </section>
+
+        <!-- AKILLI UYARILAR -->
+        <div id="warningsContainer" class="hidden space-y-2.5"></div>
+
+        <!-- SONUÇ ALANI -->
+        <div id="resultsArea" class="hidden space-y-4">
+
+            <!-- 1. DURUM KARTI (HERO CARD - TRAFİK IŞIĞI) -->
+            <section id="statusCard" class="rounded-2xl shadow-card border p-5 sm:p-6 transition-all">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <span id="statusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider"></span>
+                    <span id="statusRefLabel" class="text-xs font-semibold tabular-nums"></span>
+                </div>
+
+                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                    <div id="statusHeadline" class="font-display text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums"></div>
+                    <div id="statusRatio" class="font-display text-base sm:text-lg font-extrabold tabular-nums opacity-85"></div>
+                </div>
+
+                <p id="statusSubtext" class="text-sm font-medium mt-2 leading-relaxed"></p>
+
+                <!-- Görsel İlerleme Çubuğu (Progress Bar) -->
+                <div class="mt-4">
+                    <div class="w-full h-3 rounded-full bg-black/10 overflow-hidden">
+                        <div id="statusProgressBar" class="h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Alt İstatistik Kutuları -->
+                <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-black/10">
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wide opacity-75">Son 180 Gün Kullanım</div>
+                        <div id="statUsedDays" class="font-display text-xl font-extrabold mt-0.5 tabular-nums">0 / 90 gün</div>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wide opacity-75">Aktif 180 Gün Penceresi</div>
+                        <div id="statWindowRange" class="text-xs sm:text-sm font-bold mt-1 tabular-nums">-</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. NE ZAMAN ÇIKIŞ YAPABİLİRİM? (SEFER PLANLAMA KARTI) -->
+            <section class="bg-white rounded-2xl shadow-card border border-[#E2E8F0] p-5">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-xl">🗓️</span>
+                    <h2 class="font-display text-lg font-extrabold text-[#0F172A]">Ne Zaman Çıkış Yapabilirim?</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-[#64748B] mb-4">Türkiye'de beklemeniz halinde, sefer uzunluğuna göre en erken kesintisiz çıkış tarihleri:</p>
+
+                <div id="nextExitGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </section>
+
+            <!-- 3. SEFERE ÇIKABİLİR MİYİM? (HIZLI TEST) -->
+            <section class="bg-white rounded-2xl shadow-card border border-[#E2E8F0] p-5">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-xl">🚛</span>
+                    <h2 class="font-display text-lg font-extrabold text-[#0F172A]">Sefere Çıkabilir miyim?</h2>
+                </div>
+                <p class="text-xs sm:text-sm text-[#64748B] mb-4">Çıkış tarihini ve süreyi seçin, yolda 90 günü aşıp aşmayacağınızı anında test edin.</p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                    <div>
+                        <label class="block text-xs font-bold text-[#475569] uppercase tracking-wide mb-1">Planlanan Çıkış Tarihi</label>
+                        <input type="date" id="testStartDate" onchange="runTripTest()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] font-bold text-[#0F172A] bg-[#F8FAFC] focus:border-[#1D4ED8] focus:outline-none tabular-nums">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#475569] uppercase tracking-wide mb-1">Sefer Süresi (Gün)</label>
+                        <input type="number" id="testDuration" min="1" max="90" value="15" oninput="runTripTest()" class="w-full px-3.5 py-2.5 rounded-xl border border-[#CBD5E1] font-bold text-[#0F172A] bg-[#F8FAFC] focus:border-[#1D4ED8] focus:outline-none tabular-nums">
+                    </div>
+                </div>
+
+                <!-- Hazır Gün Butonları: 7, 10, 15, 20, 30 -->
+                <div class="grid grid-cols-5 gap-1.5 mb-4">
+                    <button onclick="setTestDuration(7)" class="rounded-xl bg-[#F1F5F9] hover:bg-[#DBEAFE] hover:text-[#1D4ED8] font-bold text-xs sm:text-sm text-[#0F172A] transition-colors tabular-nums">7 G</button>
+                    <button onclick="setTestDuration(10)" class="rounded-xl bg-[#F1F5F9] hover:bg-[#DBEAFE] hover:text-[#1D4ED8] font-bold text-xs sm:text-sm text-[#0F172A] transition-colors tabular-nums">10 G</button>
+                    <button onclick="setTestDuration(15)" class="rounded-xl bg-[#F1F5F9] hover:bg-[#DBEAFE] hover:text-[#1D4ED8] font-bold text-xs sm:text-sm text-[#0F172A] transition-colors tabular-nums">15 G</button>
+                    <button onclick="setTestDuration(20)" class="rounded-xl bg-[#F1F5F9] hover:bg-[#DBEAFE] hover:text-[#1D4ED8] font-bold text-xs sm:text-sm text-[#0F172A] transition-colors tabular-nums">20 G</button>
+                    <button onclick="setTestDuration(30)" class="rounded-xl bg-[#F1F5F9] hover:bg-[#DBEAFE] hover:text-[#1D4ED8] font-bold text-xs sm:text-sm text-[#0F172A] transition-colors tabular-nums">30 G</button>
+                </div>
+
+                <!-- Test Sonuç Kutusu -->
+                <div id="tripTestResult" class="rounded-2xl p-4 font-bold text-sm sm:text-base border"></div>
+            </section>
+
+            <!-- 4. MUNTAZAM WHATSAPP DİSPEÇER RAPORU BUTONLARI -->
+            <section class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button onclick="shareWhatsApp()" class="px-5 py-3.5 rounded-2xl bg-[#059669] hover:bg-[#047857] active:scale-[0.99] text-white font-display font-bold text-sm sm:text-base shadow-sm flex items-center justify-center gap-2.5 transition-all">
+                    <span class="text-lg">💬</span>
+                    <span>WhatsApp'tan Dispeçere Gönder</span>
+                </button>
+                <button onclick="copySummary()" class="px-5 py-3.5 rounded-2xl bg-[#0F172A] hover:bg-[#1E293B] active:scale-[0.99] text-white font-display font-bold text-sm sm:text-base shadow-sm flex items-center justify-center gap-2.5 transition-all">
+                    <span class="text-lg">📋</span>
+                    <span>Raporu Kopyala</span>
+                </button>
+            </section>
+
+            <!-- 5. AÇILIR GÜNLERİN GERİ AÇILMA TAKVİMİ -->
+            <section class="bg-white rounded-2xl shadow-card border border-[#E2E8F0] overflow-hidden">
+                <button onclick="toggleUnlockPanel()" class="w-full flex items-center justify-between p-5 text-left hover:bg-[#F8FAFC] transition-colors">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">🔓</span>
+                            <h2 class="font-display text-base sm:text-lg font-extrabold text-[#0F172A]">Günlerin Geri Açılma Takvimi</h2>
+                        </div>
+                        <p class="text-xs text-[#64748B] mt-0.5">Eski seferleriniz 180 günü doldurdukça sistemden nasıl düşer?</p>
+                    </div>
+                    <svg id="unlockChevron" class="w-5 h-5 text-[#64748B] transition-transform duration-200 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/>
+                    </svg>
+                </button>
+                <div id="unlockPanel" class="hidden px-5 pb-5 border-t border-[#E2E8F0] pt-4 space-y-2.5"></div>
+            </section>
+
+            <!-- 6. SEFER DÖKÜMÜ (MOBİL UYUMLU ŞIK KART LİSTESİ) -->
+            <section class="bg-white rounded-2xl shadow-card border border-[#E2E8F0] p-5">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl">📋</span>
+                        <h2 class="font-display text-lg font-extrabold text-[#0F172A]">Sefer Dökümü</h2>
+                    </div>
+                    <span id="tripCountBadge" class="px-2.5 py-1 rounded-full bg-[#F1F5F9] text-[#475569] font-bold text-xs tabular-nums">0 sefer</span>
+                </div>
+                <p class="text-xs text-[#64748B] mb-4">Schengen dışı bir sefer varsa yanındaki işareti kaldırarak hesaptan çıkarabilirsiniz.</p>
+
+                <div id="tripsCardList" class="space-y-2.5"></div>
+            </section>
+
+        </div>
+
+        <!-- HUKUKİ VE SAHA BİLGİLENDİRME -->
+        <section class="bg-white rounded-2xl shadow-card border border-[#E2E8F0] p-4 sm:p-5 text-xs text-[#475569] space-y-2 leading-relaxed">
+            <div class="font-display font-bold text-[#0F172A] text-sm flex items-center gap-1.5">
+                <span>⚖️</span>
+                <span>Önemli Saha ve Hukuki Bilgilendirme</span>
+            </div>
+            <p>• <strong class="text-[#0F172A]">Sadece Türkiye Kapıları:</strong> e-Devlet belgesi yalnızca Türkiye sınır kapılarını kaydeder. Sırbistan, Makedonya, Bosna-Hersek veya İngiltere gibi Schengen dışı ülkelerde geçirdiğiniz günler varsa gerçek kullanımınız bu hesaptan daha az olabilir (bu hesap sizi güvenli tarafta tutar).</p>
+            <p>• <strong class="text-[#0F172A]">Vize Tipi (C / D):</strong> Bu hesaplama standart <strong class="text-[#0F172A]">C Tipi Schengen Vizesi</strong> (90/180 gün kuralı) içindir. D tipi ulusal vize veya AB oturum kartı sahipleri ilgili ülkede 90/180 kuralına tabi değildir.</p>
+            <p>• <strong class="text-[#0F172A]">Aşım ve Sınır Tutanağı:</strong> 90 günü aştıysanız sınırda idari para cezası veya geçici giriş yasağı (ban) işlenmiş olabilir. Bu araç yalnızca gün hesabı yapar; sınırda verilen tutanakları mutlaka kontrol ediniz.</p>
+        </section>
+
+        <!-- ALT BİLGİ (FOOTER / EMEĞE SAYGI VE TELİF) -->
+        <footer class="bg-[#0F172A] text-slate-300 rounded-2xl p-5 text-center space-y-2 shadow-card">
+            <div class="font-display font-extrabold text-white text-sm sm:text-base tracking-tight">
+                Hazırlayan: Murat KARACA <span class="text-blue-400 mx-1">•</span> Truck Life Turkey
+            </div>
+            <div class="text-xs text-slate-400">
+                © 2026 Truck Life Turkey — Türk Tır Sürücüleri İçin Ticari Amaç Gütmeyen Ücretsiz Hizmet
+            </div>
+            <div class="pt-1.5">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-blue-200">
+                    🤝 Faydalı bulduysan bu aracı meslektaşlarınla paylaş
+                </span>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. SABİTLER VE DURUM (STATE)
+        // =========================================================================
+        const MS_PER_DAY = 86400000;
+        const STORAGE_KEY = 'tlt_schengen_ees_v3';
+
+        // Schengen dışı kara hudut kapıları (otomatik ayıklanır)
+        const NON_SCHENGEN_GATES = [
+            'SARP', 'HABUR', 'GURBULAK', 'CILVEGOZU', 'ONCUPINAR',
+            'KAPIKOY', 'DILUCU', 'AKTAS', 'TURKGOZU', 'ESENDERE',
+            'CILDIR', 'YAYLADAGI', 'NUSAYBIN', 'CEYLANPINAR',
+            'KARKAMIS', 'AKCAKALE', 'MURSIYPINAR', 'ZEYTINDALI', 'OBANBEYLI'
+        ];
+
+        let trips = [];
+        let pdfMeta = {
+            rangeDays: null,
+            hasMidnightRisk: false,
+            excludedNonSchengen: 0,
+            ongoingDetected: false
+        };
+        let lastCalc = null;
+
+        window.onload = function () {
+            const todayIdx = getTodayDayIndex();
+            document.getElementById('refDateInput').value = dayIndexToIso(todayIdx);
+            document.getElementById('testStartDate').value = dayIndexToIso(todayIdx);
+
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        trips = parsed;
+                        recalculate();
+                    }
+                }
+            } catch (e) {
+                console.warn('Kayıtlı veriler okunamadı:', e);
+            }
+        };
+
+        function saveTrips() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
+            } catch (e) {
+                console.warn('LocalStorage hatası:', e);
+            }
+        }
+
+        // =========================================================================
+        // 2. TARİH VE METİN YARDIMCILARI (UTC GÜN İNDEKSİ)
+        // =========================================================================
+        function ymdToDayIndex(y, m, d) {
+            return Math.floor(Date.UTC(y, m - 1, d) / MS_PER_DAY);
+        }
+
+        function getTodayDayIndex() {
+            const now = new Date();
+            return ymdToDayIndex(now.getFullYear(), now.getMonth() + 1, now.getDate());
+        }
+
+        function isoToDayIndex(isoStr) {
+            if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return null;
+            const [y, m, d] = isoStr.split('-').map(Number);
+            return ymdToDayIndex(y, m, d);
+        }
+
+        function trDateToDayIndex(trStr) {
+            if (!trStr) return null;
+            const parts = trStr.trim().split(/[\/.]/);
+            if (parts.length !== 3) return null;
+            const d = parseInt(parts[0], 10);
+            const m = parseInt(parts[1], 10);
+            const y = parseInt(parts[2], 10);
+            if (isNaN(d) || isNaN(m) || isNaN(y)) return null;
+            return ymdToDayIndex(y, m, d);
+        }
+
+        function dayIndexToIso(dayIdx) {
+            const dt = new Date(dayIdx * MS_PER_DAY);
+            const y = dt.getUTCFullYear();
+            const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+            const d = String(dt.getUTCDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        // GG.AA.YYYY formatı (ekran ve WhatsApp için standart)
+        function dayIndexToDot(dayIdx) {
+            const dt = new Date(dayIdx * MS_PER_DAY);
+            const d = String(dt.getUTCDate()).padStart(2, '0');
+            const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+            const y = dt.getUTCFullYear();
+            return `${d}.${m}.${y}`;
+        }
+
+        function normalizeTurkish(str) {
+            if (!str) return '';
+            return str
+                .replace(/İ/g, 'I').replace(/ı/g, 'I').replace(/i/g, 'I')
+                .replace(/Ş/g, 'S').replace(/ş/g, 'S')
+                .replace(/Ç/g, 'C').replace(/ç/g, 'C')
+                .replace(/Ğ/g, 'G').replace(/ğ/g, 'G')
+                .replace(/Ö/g, 'O').replace(/ö/g, 'O')
+                .replace(/Ü/g, 'U').replace(/ü/g, 'U')
+                .toUpperCase();
+        }
+
+        // =========================================================================
+        // 3. ARAYÜZ YARDIMCILARI
+        // =========================================================================
+        let toastTimer = null;
+        function showToast(msg, type = 'info') {
+            const el = document.getElementById('toast');
+            const colors = {
+                success: 'bg-[#059669]',
+                error: 'bg-[#DC2626]',
+                warning: 'bg-[#D97706]',
+                info: 'bg-[#0F172A]'
+            };
+            el.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] px-4 py-3.5 rounded-2xl shadow-xl font-semibold text-sm text-white text-center transition-all duration-300 ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+        }
+
+        function switchTab(tab) {
+            const isPdf = tab === 'pdf';
+            document.getElementById('tabPdf').classList.toggle('hidden', !isPdf);
+            document.getElementById('tabManual').classList.toggle('hidden', isPdf);
+
+            const btnPdf = document.getElementById('tabBtnPdf');
+            const btnMan = document.getElementById('tabBtnManual');
+            if (isPdf) {
+                btnPdf.className = 'px-3 rounded-xl font-display font-bold text-sm transition-all bg-[#0F172A] text-white shadow-sm';
+                btnMan.className = 'px-3 rounded-xl font-display font-bold text-sm transition-all text-[#475569] hover:text-[#0F172A]';
+            } else {
+                btnMan.className = 'px-3 rounded-xl font-display font-bold text-sm transition-all bg-[#0F172A] text-white shadow-sm';
+                btnPdf.className = 'px-3 rounded-xl font-display font-bold text-sm transition-all text-[#475569] hover:text-[#0F172A]';
+            }
+        }
+
+        function toggleGuide() {
+            const content = document.getElementById('guideContent');
+            const chevron = document.getElementById('guideChevron');
+            const hidden = content.classList.contains('hidden');
+            content.classList.toggle('hidden', !hidden);
+            chevron.style.transform = hidden ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        function toggleUnlockPanel() {
+            const panel = document.getElementById('unlockPanel');
+            const chevron = document.getElementById('unlockChevron');
+            const hidden = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !hidden);
+            chevron.style.transform = hidden ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
+
+        function toggleDebug() {
+            const pre = document.getElementById('debugRawText');
+            const arrow = document.getElementById('debugArrow');
+            const hidden = pre.classList.contains('hidden');
+            pre.classList.toggle('hidden', !hidden);
+            arrow.textContent = hidden ? '▲' : '▼';
+        }
+
+        function toggleManualOngoing() {
+            const checked = document.getElementById('manualOngoing').checked;
+            const exitInput = document.getElementById('manualExit');
+            exitInput.disabled = checked;
+            if (checked) exitInput.value = '';
+        }
+
+        function resetRefDateToToday() {
+            document.getElementById('refDateInput').value = dayIndexToIso(getTodayDayIndex());
+            recalculate();
+        }
+
+        // =========================================================================
+        // 4. e-DEVLET PDF OKUMA MOTORU, ÖZEL FONT ÇÖZÜCÜ VE KAPI TEMİZLEYİCİ
+        // =========================================================================
+        function readFileAsUint8Array(file) {
+            if (file && typeof file.arrayBuffer === 'function') {
+                return file.arrayBuffer().then(buf => new Uint8Array(buf));
+            }
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(new Uint8Array(reader.result));
+                reader.onerror = () => reject(reader.error || new Error('Dosya okuma hatası'));
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        /**
+         * e-Devlet'in özel gömülü fontunu (ASCII -29 kaydırma + Türkçe özel semboller)
+         * normal Türkçe metne çevirir. Örn: *ø5øù -> GİRİŞ, d,.,ù -> ÇIKIŞ
+         */
+        function decodeEDevletFont(str) {
+            if (!str) return '';
+            if (/\b(GİRİŞ|ÇIKIŞ|GIRIS|CIKIS|EDİRNE|KAPIKULE|HAMZABEYLİ|İPSALA)\b/i.test(str)) {
+                return str.replace(/\s+/g, ' ').trim();
+            }
+
+            const specialMap = {
+                'd': 'Ç',
+                'ø': 'İ',
+                'ù': 'Ş',
+                'Õ': 'ı',
+                'õ': 'ı',
+                '÷': 'ğ',
+                'Ñ': 'ö',
+                'Ö': 'ü'
+            };
+
+            let decoded = '';
+            for (let i = 0; i < str.length; i++) {
+                const ch = str[i];
+                const code = str.charCodeAt(i);
+                if (specialMap[ch]) {
+                    decoded += specialMap[ch];
+                } else if (code >= 33 && code <= 93) {
+                    decoded += String.fromCharCode(code + 29);
+                } else {
+                    decoded += ch;
+                }
+            }
+
+            return decoded
+                .replace(/([a-zığüşöç])([A-ZİĞÜŞÖÇ])/g, '$1 $2')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        /**
+         * Kapı isimlerini tek satırda tertemiz, kısa ve okunaklı hale getirir.
+         * Asla "EdirneHamzabeyliKa..." gibi bitişik veya kesik metin bırakmaz.
+         */
+        function cleanGateName(rawGate) {
+            if (!rawGate) return 'Sınır Kapısı';
+            const norm = normalizeTurkish(rawGate);
+
+            if (norm.includes('HAMZABEYL')) return 'Hamzabeyli';
+            if (norm.includes('KAPIKUL')) return 'Kapıkule';
+            if (norm.includes('IPSAL')) return 'İpsala';
+            if (norm.includes('DEREK')) return 'Dereköy';
+            if (norm.includes('PAZARKUL')) return 'Pazarkule';
+            if (norm.includes('CESME')) return 'Çeşme';
+            if (norm.includes('PENDIK')) return 'Pendik';
+            if (norm.includes('YALOV')) return 'Yalova';
+            if (norm.includes('MERSIN')) return 'Mersin';
+            if (norm.includes('SABIHA')) return 'Sabiha Gökçen';
+            if (norm.includes('ISTANBUL')) return 'İstanbul HL';
+            if (norm.includes('ADNAN') || norm.includes('IZMIR')) return 'İzmir HL';
+
+            // Bilinmeyen kapılar için bitişik harfleri ayır, il ve resmi ekleri kırp
+            let cleaned = rawGate
+                .replace(/([a-zçğıöşü])([A-ZÇĞİÖŞÜ])/g, '$1 $2')
+                .replace(/^(Edirne|Kırklareli|İzmir|İstanbul|Mersin|Artvin|Şırnak|Ağrı|Hatay)\s+/i, '')
+                .replace(/\s*(Kara|Deniz|Hava)?\s*Hudut\s*Kapısı/gi, '')
+                .replace(/\s*Sınır\s*Kapısı/gi, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            return cleaned || 'Sınır Kapısı';
+        }
+
+        function isNonSchengenGate(gateName) {
+            const norm = normalizeTurkish(gateName);
+            return NON_SCHENGEN_GATES.some(g => norm.includes(g));
+        }
+
+        function isMidnightRiskTime(timeStr) {
+            const hour = parseInt(timeStr.split(':')[0], 10);
+            return hour >= 23 || hour <= 3;
+        }
+
+        async function handlePdfUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const statusBox = document.getElementById('pdfStatus');
+            const debugContainer = document.getElementById('debugContainer');
+            const debugRawText = document.getElementById('debugRawText');
+            debugContainer.classList.add('hidden');
+
+            statusBox.className = 'rounded-2xl p-3.5 text-sm font-semibold bg-[#EFF6FF] text-[#1E40AF] border border-[#BFDBFE]';
+            statusBox.textContent = '⏳ e-Devlet PDF belgesi telefonunuzda okunuyor...';
+            statusBox.classList.remove('hidden');
+
+            // 1. AŞAMA: PDF Dosyasını Açma (Harici worker olmadan)
+            let fullRawText = '';
+            try {
+                if (typeof pdfjsLib === 'undefined' || !pdfjsLib.getDocument) {
+                    throw new Error('PDF.js kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.');
+                }
+
+                const bytes = await readFileAsUint8Array(file);
+                const loadingTask = pdfjsLib.getDocument({
+                    data: new Uint8Array(bytes),
+                    disableWorker: true,
+                    isEvalSupported: false,
+                    useSystemFonts: true
+                });
+                const pdf = await loadingTask.promise;
+
+                for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+                    const page = await pdf.getPage(pageNum);
+                    const textContent = await page.getTextContent();
+
+                    const items = textContent.items
+                        .filter(it => it.str && it.str.trim() !== '')
+                        .map(it => ({
+                            x: it.transform[4],
+                            y: it.transform[5],
+                            str: it.str.trim()
+                        }));
+
+                    items.sort((a, b) => {
+                        if (Math.abs(b.y - a.y) > 4) return b.y - a.y;
+                        return a.x - b.x;
+                    });
+
+                    fullRawText += items.map(i => i.str).join(' ') + '\n';
+                }
+            } catch (err) {
+                console.error('PDF açma hatası:', err);
+                statusBox.className = 'rounded-2xl p-3.5 text-sm font-semibold bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]';
+                statusBox.textContent = '❌ PDF dosyası açılamadı. Lütfen e-Devlet\'ten indirdiğiniz orijinal barkodlu PDF dosyasını seçin.';
+                debugRawText.textContent = `PDF Açma Hatası:\n${err.name || 'Error'}: ${err.message || String(err)}`;
+                debugContainer.classList.remove('hidden');
+                showToast('PDF açılamadı!', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            // 2. AŞAMA: Metni Ayrıştırma
+            try {
+                parseEDevletText(fullRawText);
+            } catch (err) {
+                console.error('Ayrıştırma hatası:', err);
+                statusBox.className = 'rounded-2xl p-3.5 text-sm font-semibold bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]';
+                statusBox.textContent = '❌ Belge okundu ancak veriler işlenirken hata oluştu.';
+                debugRawText.textContent = `Ayrıştırma Hatası:\n${err.name || 'Error'}: ${err.message || String(err)}\n\n--- HAM METİN ---\n${fullRawText.slice(0, 2500)}`;
+                debugContainer.classList.remove('hidden');
+                showToast('Veri işleme hatası!', 'error');
+            } finally {
+                event.target.value = '';
+            }
+        }
+
+        function parseEDevletText(fullRawText) {
+            const statusBox = document.getElementById('pdfStatus');
+            const debugContainer = document.getElementById('debugContainer');
+            const debugRawText = document.getElementById('debugRawText');
+
+            pdfMeta = { rangeDays: null, hasMidnightRisk: false, excludedNonSchengen: 0, ongoingDetected: false };
+
+            // Sorgu tarih aralığını yakala
+            const rangeMatch = fullRawText.match(/(\d{2}[\/.]\d{2}[\/.]\d{4})\s*-\s*(\d{2}[\/.]\d{2}[\/.]\d{4})/);
+            if (rangeMatch) {
+                const startD = trDateToDayIndex(rangeMatch[1]);
+                const endD = trDateToDayIndex(rangeMatch[2]);
+                if (startD !== null && endD !== null) {
+                    pdfMeta.rangeDays = endD - startD + 1;
+                }
+            }
+
+            // Tarih + Saat bloklarını yakala
+            const dtRegex = /(\d{2}[\/.]\d{2}[\/.]\d{4})\s+(\d{2}:\d{2}:\d{2})/g;
+            const matches = [];
+            let m;
+            while ((m = dtRegex.exec(fullRawText)) !== null) {
+                matches.push({
+                    dateStr: m[1],
+                    timeStr: m[2],
+                    startIndex: m.index,
+                    endIndex: m.index + m[0].length
+                });
+            }
+
+            const rawEvents = [];
+            for (let i = 0; i < matches.length; i++) {
+                const cur = matches[i];
+                const nextStart = i + 1 < matches.length ? matches[i + 1].startIndex : fullRawText.length;
+                let rawChunk = fullRawText.slice(cur.endIndex, nextStart).trim();
+
+                const footerCut = rawChunk.search(/(https?:\/\/|Bu belgenin|%XEHOJH|Yurda Giriş)/i);
+                if (footerCut !== -1) rawChunk = rawChunk.slice(0, footerCut).trim();
+
+                const decodedChunk = decodeEDevletFont(rawChunk);
+                const combinedNorm = normalizeTurkish(rawChunk + ' ' + decodedChunk);
+
+                let type = null;
+                if (rawChunk.includes('*ø5øù') || /\bGIRIS\b/.test(combinedNorm)) {
+                    type = 'GIRIS';
+                } else if (rawChunk.includes('d,.,ù') || /\bCIKIS\b/.test(combinedNorm)) {
+                    type = 'CIKIS';
+                }
+                if (!type) continue;
+
+                let gateSource = /\b(GİRİŞ|ÇIKIŞ|GIRIS|CIKIS)\b/i.test(rawChunk) ? rawChunk : decodedChunk;
+                let rawGate = gateSource
+                    .replace(/\*ø5øù|d,\.,ù/g, '')
+                    .replace(/\b(GİRİŞ|ÇIKIŞ|GIRIS|CIKIS)\b/gi, '')
+                    .replace(/\|/g, ' ')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+
+                const dayIdx = trDateToDayIndex(cur.dateStr);
+                if (dayIdx === null) continue;
+                const [hh, mm, ss] = cur.timeStr.split(':').map(Number);
+                const timestamp = dayIdx * MS_PER_DAY + (hh * 3600 + mm * 60 + ss) * 1000;
+
+                rawEvents.push({
+                    timeStr: cur.timeStr,
+                    rawGate,
+                    gate: cleanGateName(rawGate),
+                    type,
+                    dayIdx,
+                    timestamp,
+                    midnightRisk: isMidnightRiskTime(cur.timeStr)
+                });
+            }
+
+            if (rawEvents.length === 0) {
+                statusBox.className = 'rounded-2xl p-3.5 text-sm font-semibold bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]';
+                statusBox.textContent = '❌ Belgede giriş/çıkış kaydı bulunamadı. Lütfen "Yurda Giriş/Çıkış Belgesi" PDF dosyasını seçtiğinizden emin olun.';
+                debugRawText.textContent = fullRawText.slice(0, 3000) || '(Metin çıkarılamadı)';
+                debugContainer.classList.remove('hidden');
+                showToast('Kayıt bulunamadı', 'error');
+                return;
+            }
+
+            // Tekilleştirme ve Schengen dışı kapıları eleme
+            const filteredEvents = [];
+            const seenKeys = new Set();
+            for (const ev of rawEvents) {
+                const key = `${ev.dayIdx}_${ev.timeStr}_${ev.type}`;
+                if (seenKeys.has(key)) continue;
+                seenKeys.add(key);
+
+                if (isNonSchengenGate(ev.rawGate)) {
+                    pdfMeta.excludedNonSchengen++;
+                    continue;
+                }
+                filteredEvents.push(ev);
+            }
+
+            filteredEvents.sort((a, b) => a.timestamp - b.timestamp);
+
+            const parsedTrips = [];
+            let currentEntry = null;
+
+            for (const ev of filteredEvents) {
+                if (ev.midnightRisk) pdfMeta.hasMidnightRisk = true;
+
+                if (ev.type === 'CIKIS') {
+                    currentEntry = ev;
+                } else if (ev.type === 'GIRIS') {
+                    if (currentEntry) {
+                        parsedTrips.push({
+                            id: 'pdf_' + currentEntry.timestamp + '_' + ev.timestamp,
+                            entryDay: currentEntry.dayIdx,
+                            exitDay: ev.dayIdx,
+                            ongoing: false,
+                            enabled: true,
+                            entryGate: currentEntry.gate,
+                            exitGate: ev.gate,
+                            hasMidnightRisk: currentEntry.midnightRisk || ev.midnightRisk
+                        });
+                        currentEntry = null;
+                    }
+                }
+            }
+
+            if (currentEntry) {
+                pdfMeta.ongoingDetected = true;
+                parsedTrips.push({
+                    id: 'pdf_ongoing_' + currentEntry.timestamp,
+                    entryDay: currentEntry.dayIdx,
+                    exitDay: null,
+                    ongoing: true,
+                    enabled: true,
+                    entryGate: currentEntry.gate,
+                    exitGate: 'Avrupa\'da',
+                    hasMidnightRisk: currentEntry.midnightRisk
+                });
+            }
+
+            trips = parsedTrips;
+            saveTrips();
+
+            statusBox.className = 'rounded-2xl p-3.5 text-sm font-semibold bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]';
+            statusBox.textContent = `✅ Belge başarıyla okundu! Toplam ${trips.length} Avrupa seferi tespit edildi.`;
+            showToast(`${trips.length} sefer başarıyla yüklendi!`, 'success');
+
+            recalculate();
+        }
+
+        // =========================================================================
+        // 5. ELLE SEFER EKLEME VE ÖRNEK VERİ
+        // =========================================================================
+        function addManualTrip() {
+            const entryIso = document.getElementById('manualEntry').value;
+            const exitIso = document.getElementById('manualExit').value;
+            const ongoing = document.getElementById('manualOngoing').checked;
+
+            if (!entryIso) {
+                showToast('Lütfen Avrupa\'ya giriş tarihini seçin.', 'warning');
+                return;
+            }
+            const entryDay = isoToDayIndex(entryIso);
+            let exitDay = null;
+
+            if (!ongoing) {
+                if (!exitIso) {
+                    showToast('Lütfen Türkiye\'ye dönüş tarihini seçin veya "Hâlâ Avrupa\'dayım" kutusunu işaretleyin.', 'warning');
+                    return;
+                }
+                exitDay = isoToDayIndex(exitIso);
+                if (exitDay < entryDay) {
+                    showToast('Dönüş tarihi, giriş tarihinden önce olamaz!', 'error');
+                    return;
+                }
+            }
+
+            trips.push({
+                id: 'man_' + Date.now(),
+                entryDay,
+                exitDay,
+                ongoing,
+                enabled: true,
+                entryGate: 'Manuel',
+                exitGate: ongoing ? 'Avrupa\'da' : 'Manuel',
+                hasMidnightRisk: false
+            });
+
+            trips.sort((a, b) => a.entryDay - b.entryDay);
+            saveTrips();
+
+            document.getElementById('manualEntry').value = '';
+            document.getElementById('manualExit').value = '';
+            document.getElementById('manualOngoing').checked = false;
+            document.getElementById('manualExit').disabled = false;
+
+            showToast('Sefer listeye eklendi!', 'success');
+            recalculate();
+        }
+
+        function loadSampleData() {
+            const refToday = ymdToDayIndex(2026, 12, 12);
+            document.getElementById('refDateInput').value = dayIndexToIso(refToday);
+            document.getElementById('testStartDate').value = dayIndexToIso(ymdToDayIndex(2027, 2, 19));
+
+            pdfMeta = { rangeDays: 346, hasMidnightRisk: true, excludedNonSchengen: 0, ongoingDetected: false };
+
+            const sample = [
+                ['06/04/2026', '25/04/2026', 'Kapıkule', 'Hamzabeyli'],
+                ['28/04/2026', '13/05/2026', 'Hamzabeyli', 'Kapıkule'],
+                ['20/05/2026', '01/06/2026', 'Hamzabeyli', 'Hamzabeyli'],
+                ['12/06/2026', '24/06/2026', 'Hamzabeyli', 'Kapıkule'],
+                ['03/07/2026', '14/07/2026', 'Kapıkule', 'Kapıkule'],
+                ['21/07/2026', '03/08/2026', 'Hamzabeyli', 'Kapıkule'],
+                ['09/08/2026', '22/08/2026', 'Hamzabeyli', 'Kapıkule'],
+                ['03/09/2026', '14/09/2026', 'Hamzabeyli', 'Kapıkule'],
+                ['17/09/2026', '02/10/2026', 'Hamzabeyli', 'Kapıkule'],
+                ['08/10/2026', '27/11/2026', 'Hamzabeyli', 'Hamzabeyli']
+            ];
+
+            trips = sample.map((s, idx) => ({
+                id: 'sample_' + idx,
+                entryDay: trDateToDayIndex(s[0]),
+                exitDay: trDateToDayIndex(s[1]),
+                ongoing: false,
+                enabled: true,
+                entryGate: s[2],
+                exitGate: s[3],
+                hasMidnightRisk: idx === 4 || idx === 9
+            }));
+
+            saveTrips();
+            document.getElementById('debugContainer').classList.add('hidden');
+            showToast('Örnek seferler yüklendi!', 'info');
+            recalculate();
+        }
+
+        function clearAllTrips() {
+            trips = [];
+            pdfMeta = { rangeDays: null, hasMidnightRisk: false, excludedNonSchengen: 0, ongoingDetected: false };
+            saveTrips();
+            document.getElementById('pdfStatus').classList.add('hidden');
+            document.getElementById('debugContainer').classList.add('hidden');
+            document.getElementById('resultsArea').classList.add('hidden');
+            document.getElementById('refDateSection').classList.add('hidden');
+            document.getElementById('warningsContainer').classList.add('hidden');
+            showToast('Tüm veriler temizlendi.', 'info');
+        }
+
+        function toggleTripEnabled(id) {
+            const t = trips.find(x => x.id === id);
+            if (t) {
+                t.enabled = !t.enabled;
+                saveTrips();
+                recalculate();
+            }
+        }
+
+        function deleteTrip(id) {
+            trips = trips.filter(x => x.id !== id);
+            saveTrips();
+            if (trips.length === 0) clearAllTrips();
+            else recalculate();
+        }
+
+        // =========================================================================
+        // 6. EES 90/180 KAYAN PENCERE ALGORİTMASI
+        // =========================================================================
+        function buildUsedDaysSet(refDay) {
+            const usedSet = new Set();
+            const dayToTripMap = new Map();
+
+            for (const t of trips) {
+                if (!t.enabled) continue;
+                const start = t.entryDay;
+                const end = t.ongoing ? refDay : t.exitDay;
+                if (end === null || end < start) continue;
+
+                for (let d = start; d <= end; d++) {
+                    usedSet.add(d);
+                    dayToTripMap.set(d, t);
+                }
+            }
+            return { usedSet, dayToTripMap };
+        }
+
+        function countUsedInWindow(usedSet, targetDay) {
+            let count = 0;
+            const winStart = targetDay - 179;
+            for (let d = winStart; d <= targetDay; d++) {
+                if (usedSet.has(d)) count++;
+            }
+            return count;
+        }
+
+        function testContinuousTrip(usedSet, startDay, duration) {
+            for (let offset = 0; offset < duration; offset++) {
+                const currentDay = startDay + offset;
+                const winStart = currentDay - 179;
+                let count = 0;
+                for (let d = winStart; d <= currentDay; d++) {
+                    if (usedSet.has(d) || (d >= startDay && d <= currentDay)) {
+                        count++;
+                    }
+                }
+                if (count > 90) {
+                    return { ok: false, failDay: currentDay, failDayNumber: offset + 1, countAtFail: count };
+                }
+            }
+            const lastDay = startDay + duration - 1;
+            const winStart = lastDay - 179;
+            let endCount = 0;
+            for (let d = winStart; d <= lastDay; d++) {
+                if (usedSet.has(d) || (d >= startDay && d <= lastDay)) {
+                    endCount++;
+                }
+            }
+            return { ok: true, remainingAfter: 90 - endCount, endDay: lastDay };
+        }
+
+        function findEarliestStart(usedSet, fromDay, duration) {
+            for (let s = fromDay; s <= fromDay + 365; s++) {
+                if (testContinuousTrip(usedSet, s, duration).ok) return s;
+            }
+            return null;
+        }
+
+        function maxContinuousDaysFrom(usedSet, startDay) {
+            let maxDays = 0;
+            for (let len = 1; len <= 90; len++) {
+                if (testContinuousTrip(usedSet, startDay, len).ok) maxDays = len;
+                else break;
+            }
+            return maxDays;
+        }
+
+        // =========================================================================
+        // 7. ANA HESAPLAMA VE EKRAN GÜNCELLEME
+        // =========================================================================
+        function recalculate() {
+            if (trips.length === 0) {
+                document.getElementById('resultsArea').classList.add('hidden');
+                document.getElementById('refDateSection').classList.add('hidden');
+                return;
+            }
+
+            document.getElementById('refDateSection').classList.remove('hidden');
+            document.getElementById('resultsArea').classList.remove('hidden');
+
+            const refDay = isoToDayIndex(document.getElementById('refDateInput').value) || getTodayDayIndex();
+            const { usedSet, dayToTripMap } = buildUsedDaysSet(refDay);
+
+            const winStart = refDay - 179;
+            const usedNow = countUsedInWindow(usedSet, refDay);
+            const remainingNow = Math.max(0, 90 - usedNow);
+            const overstayNow = Math.max(0, usedNow - 90);
+
+            renderWarnings();
+
+            // 1. Hero Durum Kartı (Yüksek Kontrastlı Semantik Renkler)
+            const card = document.getElementById('statusCard');
+            const badge = document.getElementById('statusBadge');
+            const headline = document.getElementById('statusHeadline');
+            const ratio = document.getElementById('statusRatio');
+            const subtext = document.getElementById('statusSubtext');
+            const bar = document.getElementById('statusProgressBar');
+
+            document.getElementById('statusRefLabel').textContent = `Tarih: ${dayIndexToDot(refDay)}`;
+            document.getElementById('statUsedDays').textContent = `${usedNow} / 90 gün`;
+            document.getElementById('statWindowRange').textContent = `${dayIndexToDot(winStart)} – ${dayIndexToDot(refDay)}`;
+            ratio.textContent = `${usedNow} / 90 Gün`;
+
+            const pct = Math.min(100, Math.round((usedNow / 90) * 100));
+            bar.style.width = `${pct}%`;
+
+            if (overstayNow > 0) {
+                card.className = 'rounded-2xl shadow-card border border-[#FECACA] bg-[#FEF2F2] text-[#991B1B] p-5 sm:p-6';
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#DC2626] text-white';
+                badge.textContent = '🔴 Kritik • Süre Aşımı';
+                headline.textContent = `${overstayNow} Gün Aşım`;
+                subtext.textContent = `90 günlük hakkınız dolmuş ve ${overstayNow} gün aşılmış görünüyor. Şu an Schengen'e çıkış yapamazsınız.`;
+                bar.className = 'h-full rounded-full transition-all duration-500 bg-[#DC2626]';
+            } else if (remainingNow === 0) {
+                card.className = 'rounded-2xl shadow-card border border-[#FECACA] bg-[#FEF2F2] text-[#991B1B] p-5 sm:p-6';
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#DC2626] text-white';
+                badge.textContent = '🔴 Süre Doldu';
+                headline.textContent = '0 Gün Kaldı';
+                subtext.textContent = '90 günlük hakkınız tam dolmuş. Yeni sefer için eski günlerinizin açılmasını beklemeniz gerekiyor.';
+                bar.className = 'h-full rounded-full transition-all duration-500 bg-[#DC2626]';
+            } else if (remainingNow < 30) {
+                card.className = 'rounded-2xl shadow-card border border-[#FDE68A] bg-[#FFFBEB] text-[#92400E] p-5 sm:p-6';
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#D97706] text-white';
+                badge.textContent = '🟡 Dikkat • Sınıra Yakın';
+                headline.textContent = `${remainingNow} Gün Hakkın Var`;
+                subtext.textContent = 'Uzun sefere çıkmadan önce aşağıdaki "Sefere Çıkabilir miyim?" testinden mutlaka kontrol edin.';
+                bar.className = 'h-full rounded-full transition-all duration-500 bg-[#D97706]';
+            } else {
+                card.className = 'rounded-2xl shadow-card border border-[#A7F3D0] bg-[#ECFDF5] text-[#065F46] p-5 sm:p-6';
+                badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-[#059669] text-white';
+                badge.textContent = '🟢 Güvenli Bölge';
+                headline.textContent = `${remainingNow} Gün Hakkın Var`;
+                subtext.textContent = 'Schengen 90/180 gün limitinde rahat ve güvenli bölgedesiniz.';
+                bar.className = 'h-full rounded-full transition-all duration-500 bg-[#059669]';
+            }
+
+            // 2. İleriye Dönük Çıkış Simülasyonu
+            const simStart = usedSet.has(refDay) ? refDay + 1 : refDay;
+            const exit10 = findEarliestStart(usedSet, simStart, 10);
+            const exit10Max = exit10 !== null ? maxContinuousDaysFrom(usedSet, exit10) : 0;
+            const exit15 = findEarliestStart(usedSet, simStart, 15);
+            const exit20 = findEarliestStart(usedSet, simStart, 20);
+            const exit30 = findEarliestStart(usedSet, simStart, 30);
+            const exit90 = findEarliestStart(usedSet, simStart, 90);
+
+            let maxUsedDay = null;
+            for (const d of usedSet) {
+                if (maxUsedDay === null || d > maxUsedDay) maxUsedDay = d;
+            }
+            const fullResetDay = maxUsedDay !== null ? maxUsedDay + 180 : refDay;
+            const anyMidnight = pdfMeta.hasMidnightRisk || trips.some(t => t.enabled && t.hasMidnightRisk);
+
+            lastCalc = {
+                refDay, usedNow, remainingNow, overstayNow,
+                exit10, exit10Max, exit15, exit20, exit30, exit90, fullResetDay,
+                anyMidnight
+            };
+
+            renderNextExitGrid(lastCalc);
+            renderUnlockCalendar(usedSet, dayToTripMap, refDay);
+            renderTripsCardList(refDay);
+            runTripTest();
+        }
+
+        function renderWarnings() {
+            const container = document.getElementById('warningsContainer');
+            const warnings = [];
+
+            if (pdfMeta.rangeDays !== null && pdfMeta.rangeDays < 210) {
+                warnings.push({
+                    cls: 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]',
+                    icon: '⚠️',
+                    text: `Sorgu aralığınız ${pdfMeta.rangeDays} gün (7 aydan kısa). Eski bir seferiniz yarım kalmış olabilir; e-Devlet'ten en az 8 aylık veya yılbaşından bugüne belge almanız önerilir.`
+                });
+            }
+
+            const anyMidnight = pdfMeta.hasMidnightRisk || trips.some(t => t.enabled && t.hasMidnightRisk);
+            if (anyMidnight) {
+                warnings.push({
+                    cls: 'bg-[#FFFBEB] border-[#FDE68A] text-[#92400E]',
+                    icon: '🌙',
+                    text: 'Gece yarısı (23:00 – 03:59) geçişleriniz tespit edildi. Türk ve komşu sınır polisi arasında gün atlaması olabileceği için çıkış tarihlerine +1 gün emniyet payı ekleyin.'
+                });
+            }
+
+            if (trips.some(t => t.enabled && t.ongoing)) {
+                warnings.push({
+                    cls: 'bg-[#EFF6FF] border-[#BFDBFE] text-[#1E40AF]',
+                    icon: '🚛',
+                    text: 'Son kaydınız Türkiye\'den ÇIKIŞ olduğu için şu an Avrupa\'da olduğunuz varsayılarak hesaplama gününe kadar sayıldı.'
+                });
+            }
+
+            if (pdfMeta.excludedNonSchengen > 0) {
+                warnings.push({
+                    cls: 'bg-white border-[#E2E8F0] text-[#475569]',
+                    icon: 'ℹ️',
+                    text: `Schengen dışı kara kapılarından yapılan ${pdfMeta.excludedNonSchengen} kayıt otomatik olarak hesaptan ayıklandı.`
+                });
+            }
+
+            if (warnings.length === 0) {
+                container.classList.add('hidden');
+                return;
+            }
+
+            container.innerHTML = warnings.map(w => `
+                <div class="rounded-2xl border p-3.5 text-xs sm:text-sm font-semibold flex items-start gap-2.5 ${w.cls}">
+                    <span class="text-base leading-none mt-0.5 flex-shrink-0">${w.icon}</span>
+                    <span>${w.text}</span>
+                </div>
+            `).join('');
+            container.classList.remove('hidden');
+        }
+
+        function renderNextExitGrid(c) {
+            const grid = document.getElementById('nextExitGrid');
+            const items = [
+                {
+                    title: '10 Günlük Sefer',
+                    date: c.exit10 ? dayIndexToDot(c.exit10) : '-',
+                    sub: c.exit10 ? `En fazla ${c.exit10Max} gün kesintisiz kalabilirsin` : '-',
+                    cls: 'border-[#BFDBFE] bg-[#EFF6FF]/60'
+                },
+                {
+                    title: '15 Günlük Sefer',
+                    date: c.exit15 ? dayIndexToDot(c.exit15) : '-',
+                    sub: '15 gün kesintisiz kalabilirsin',
+                    cls: 'border-[#E2E8F0] bg-[#F8FAFC]'
+                },
+                {
+                    title: '20 Günlük Sefer',
+                    date: c.exit20 ? dayIndexToDot(c.exit20) : '-',
+                    sub: '20 gün kesintisiz kalabilirsin',
+                    cls: 'border-[#E2E8F0] bg-[#F8FAFC]'
+                },
+                {
+                    title: '30 Günlük Sefer',
+                    date: c.exit30 ? dayIndexToDot(c.exit30) : '-',
+                    sub: '30 gün kesintisiz kalabilirsin',
+                    cls: 'border-[#E2E8F0] bg-[#F8FAFC]'
+                },
+                {
+                    title: 'Tam 90 Gün (Kesintisiz)',
+                    date: c.exit90 ? dayIndexToDot(c.exit90) : '-',
+                    sub: 'Hiç aşmadan 90 gün kalabilirsin',
+                    cls: 'sm:col-span-2 border-[#A7F3D0] bg-[#ECFDF5]'
+                }
+            ];
+
+            let html = items.map(it => `
+                <div class="rounded-xl border p-3.5 ${it.cls}">
+                    <div class="text-[11px] font-bold text-[#64748B] uppercase tracking-wide">${it.title}</div>
+                    <div class="font-display text-lg font-extrabold text-[#0F172A] mt-0.5 tabular-nums">${it.date}</div>
+                    <div class="text-xs font-medium text-[#475569] mt-0.5">${it.sub}</div>
+                </div>
+            `).join('');
+
+            // Vurgulu Tam Sıfırlanma Kutusu
+            html += `
+                <div class="sm:col-span-2 rounded-xl bg-[#0F172A] text-white p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <div class="text-[11px] font-bold text-emerald-400 uppercase tracking-wide">✨ Hesabın Tam Sıfırlanma Tarihi</div>
+                        <div class="text-xs text-slate-300 mt-0.5">0 kullanım • 90 boş gün tamamen açılır</div>
+                    </div>
+                    <div class="font-display text-xl font-extrabold text-white tabular-nums">${dayIndexToDot(c.fullResetDay)}</div>
+                </div>
+            `;
+
+            grid.innerHTML = html;
+        }
+
+        function renderUnlockCalendar(usedSet, dayToTripMap, refDay) {
+            const panel = document.getElementById('unlockPanel');
+            const drops = [];
+            for (let d = refDay + 1; d <= refDay + 180; d++) {
+                const expiredDay = d - 180;
+                if (usedSet.has(expiredDay)) {
+                    const usedAtD = countUsedInWindow(usedSet, d);
+                    const tripObj = dayToTripMap.get(expiredDay);
+                    drops.push({
+                        unlockDay: d,
+                        expiredDay,
+                        usedAtD,
+                        tripId: tripObj ? tripObj.id : 'unknown'
+                    });
+                }
+            }
+
+            if (drops.length === 0) {
+                panel.innerHTML = `<div class="text-sm text-[#64748B] font-medium text-center py-2">Önümüzdeki 180 günde düşecek eski sefer günü yok (hesabınız temiz).</div>`;
+                return;
+            }
+
+            const blocks = [];
+            let current = null;
+            for (const item of drops) {
+                if (current && item.unlockDay === current.endUnlock + 1 && item.tripId === current.tripId) {
+                    current.endUnlock = item.unlockDay;
+                    current.endExpired = item.expiredDay;
+                    current.count++;
+                    current.endUsed = item.usedAtD;
+                } else {
+                    if (current) blocks.push(current);
+                    current = {
+                        startUnlock: item.unlockDay,
+                        endUnlock: item.unlockDay,
+                        startExpired: item.expiredDay,
+                        endExpired: item.expiredDay,
+                        tripId: item.tripId,
+                        count: 1,
+                        endUsed: item.usedAtD
+                    };
+                }
+            }
+            if (current) blocks.push(current);
+
+            panel.innerHTML = blocks.map(b => {
+                const unlockStr = b.startUnlock === b.endUnlock
+                    ? dayIndexToDot(b.startUnlock)
+                    : `${dayIndexToDot(b.startUnlock)} – ${dayIndexToDot(b.endUnlock)}`;
+                const expStr = b.startExpired === b.endExpired
+                    ? dayIndexToDot(b.startExpired)
+                    : `${dayIndexToDot(b.startExpired)} – ${dayIndexToDot(b.endExpired)}`;
+                const freeAfter = Math.max(0, 90 - b.endUsed);
+                const overAfter = Math.max(0, b.endUsed - 90);
+
+                const badge = overAfter > 0
+                    ? `<span class="px-2.5 py-1 rounded-lg bg-[#FEF2F2] text-[#991B1B] font-bold text-xs tabular-nums">0 boş (${overAfter}g aşım)</span>`
+                    : `<span class="px-2.5 py-1 rounded-lg bg-[#ECFDF5] text-[#065F46] font-bold text-xs tabular-nums">${freeAfter} gün açık</span>`;
+
+                return `
+                    <div class="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <div class="text-sm font-bold text-[#0F172A] tabular-nums">${unlockStr}</div>
+                            <div class="text-xs text-[#64748B] tabular-nums">Düşen sefer: ${expStr} (<strong class="text-[#1D4ED8]">-${b.count} gün</strong>)</div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-semibold text-[#475569] tabular-nums">Kalan: ${b.endUsed}g</span>
+                            ${badge}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /**
+         * Mobil uyumlu şık kart listesi:
+         * Sol üst: Sefer no + Tarih aralığı | Alt satır: Tek satırda temiz kapı | Sağ: Toplam + Aktif rozet
+         */
+        function renderTripsCardList(refDay) {
+            const container = document.getElementById('tripsCardList');
+            const winStart = refDay - 179;
+            document.getElementById('tripCountBadge').textContent = `${trips.length} sefer`;
+
+            // En yeni üstte gösterilir, sefer numaraları kronolojik (1..N) verilir
+            const chronological = [...trips].sort((a, b) => a.entryDay - b.entryDay);
+            const numbered = chronological.map((t, i) => ({ ...t, num: i + 1 })).reverse();
+
+            container.innerHTML = numbered.map(t => {
+                const endDay = t.ongoing ? refDay : t.exitDay;
+                const totalDays = Math.max(1, endDay - t.entryDay + 1);
+
+                const overlapStart = Math.max(t.entryDay, winStart);
+                const overlapEnd = Math.min(endDay, refDay);
+                const inWindow = overlapEnd >= overlapStart ? (overlapEnd - overlapStart + 1) : 0;
+
+                const entryG = cleanGateName(t.entryGate);
+                const exitG = t.ongoing ? 'Avrupa\'da' : cleanGateName(t.exitGate);
+                const gateLine = `${entryG} → ${exitG}`;
+
+                const activeBadge = inWindow > 0
+                    ? `<span class="inline-block px-2 py-0.5 rounded-md bg-[#EFF6FF] text-[#1D4ED8] font-bold text-[11px] tabular-nums">${inWindow} gün aktif</span>`
+                    : `<span class="inline-block px-2 py-0.5 rounded-md bg-[#F1F5F9] text-[#64748B] font-semibold text-[11px]">Pencere dışı</span>`;
+
+                const cardState = t.enabled ? 'bg-white border-[#E2E8F0]' : 'bg-[#F8FAFC] border-[#E2E8F0] opacity-50';
+
+                return `
+                    <div class="rounded-xl border p-3.5 flex items-center justify-between gap-3 transition-all ${cardState}">
+                        <div class="flex items-start gap-3 min-w-0">
+                            <input type="checkbox" ${t.enabled ? 'checked' : ''} onchange="toggleTripEnabled('${t.id}')" class="w-5 h-5 mt-0.5 rounded accent-[#1D4ED8] cursor-pointer flex-shrink-0">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="px-1.5 py-0.5 rounded bg-[#F1F5F9] text-[#475569] font-bold text-[11px] tabular-nums">#${t.num}</span>
+                                    <span class="font-bold text-sm text-[#0F172A] tabular-nums">${dayIndexToDot(t.entryDay)} → ${t.ongoing ? '<span class="text-[#1D4ED8]">Devam</span>' : dayIndexToDot(t.exitDay)}</span>
+                                </div>
+                                <div class="text-xs font-medium text-[#64748B] mt-1 truncate">${gateLine}</div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 flex-shrink-0">
+                            <div class="text-right">
+                                <div class="font-display font-extrabold text-sm text-[#0F172A] tabular-nums">${totalDays} gün</div>
+                                <div class="mt-0.5">${activeBadge}</div>
+                            </div>
+                            <button onclick="deleteTrip('${t.id}')" class="w-9 h-9 min-h-0 rounded-lg flex items-center justify-center text-[#94A3B8] hover:text-[#DC2626] hover:bg-[#FEF2F2] transition-colors" title="Seferi Sil">✕</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================================
+        // 8. "SEFERE ÇIKABİLİR MİYİM?" HIZLI TESTİ
+        // =========================================================================
+        function setTestDuration(days) {
+            document.getElementById('testDuration').value = days;
+            runTripTest();
+        }
+
+        function runTripTest() {
+            const box = document.getElementById('tripTestResult');
+            if (trips.length === 0) return;
+
+            const startIso = document.getElementById('testStartDate').value;
+            const duration = parseInt(document.getElementById('testDuration').value, 10);
+
+            if (!startIso || isNaN(duration) || duration < 1) {
+                box.className = 'rounded-2xl p-4 font-semibold text-sm bg-[#F8FAFC] text-[#64748B] border border-[#E2E8F0]';
+                box.textContent = 'Lütfen geçerli bir çıkış tarihi ve gün sayısı girin.';
+                return;
+            }
+
+            const refDay = isoToDayIndex(document.getElementById('refDateInput').value) || getTodayDayIndex();
+            const { usedSet } = buildUsedDaysSet(refDay);
+            const startDay = isoToDayIndex(startIso);
+            const res = testContinuousTrip(usedSet, startDay, duration);
+
+            if (res.ok) {
+                box.className = 'rounded-2xl p-4 bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0]';
+                box.innerHTML = `
+                    <div class="font-display font-extrabold text-base">✅ EVET, ÇIKABİLİRSİN!</div>
+                    <div class="text-xs sm:text-sm font-medium mt-1 tabular-nums">${dayIndexToDot(startDay)} – ${dayIndexToDot(res.endDay)} arası (${duration} gün) sorunsuz kalabilirsin. Dönüşte <strong>${res.remainingAfter} gün</strong> hakkın kalır.</div>
+                `;
+            } else {
+                box.className = 'rounded-2xl p-4 bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]';
+                box.innerHTML = `
+                    <div class="font-display font-extrabold text-base">❌ HAYIR, ÇIKAMAZSIN!</div>
+                    <div class="text-xs sm:text-sm font-medium mt-1 tabular-nums">Seferin <strong>${res.failDayNumber}. gününde (${dayIndexToDot(res.failDay)})</strong> 90 gün sınırını aşıyorsun (toplam ${res.countAtFail} gün oluyor).</div>
+                `;
+            }
+        }
+
+        // =========================================================================
+        // 9. MUNTAZAM WHATSAPP DİSPEÇER RAPORU VE KOPYALAMA
+        // =========================================================================
+        function buildShareText() {
+            if (!lastCalc) return '';
+            const c = lastCalc;
+
+            let statusLine = '';
+            if (c.overstayNow > 0) {
+                statusLine = `🔴 *Durum:* ${c.overstayNow} gün aşım (Kalan hak: 0 gün)`;
+            } else if (c.remainingNow === 0) {
+                statusLine = `🔴 *Durum:* 90 gün tam doldu (Kalan hak: 0 gün)`;
+            } else if (c.remainingNow < 30) {
+                statusLine = `🟡 *Durum:* ${c.remainingNow} gün hakkım var (Sınıra yakın)`;
+            } else {
+                statusLine = `🟢 *Durum:* ${c.remainingNow} gün hakkım var`;
+            }
+
+            const noteLine = c.anyMidnight
+                ? `⚠️ _Not: e-Devlet sınır kayıtlarına göre hesaplanmıştır. Gece yarısı geçişleri için +1 gün emniyet payı önerilir._`
+                : `⚠️ _Not: e-Devlet sınır kayıtlarına göre hesaplanmıştır._`;
+
+            return [
+                `🚛 *SCHENGEN EES (90/180) DURUM RAPORU*`,
+                `━━━━━━━━━━━━━━━━━━`,
+                `📅 *Hesaplama Tarihi:* ${dayIndexToDot(c.refDay)}`,
+                `📊 *Son 180 Gün Kullanım:* ${c.usedNow} / 90 gün`,
+                statusLine,
+                ``,
+                `🗓️ *EN ERKEN SEFER ÇIKIŞ TARİHLERİ*`,
+                `• 10 günlük sefer: *${c.exit10 ? dayIndexToDot(c.exit10) : '-'}*`,
+                `• 15 günlük sefer: *${c.exit15 ? dayIndexToDot(c.exit15) : '-'}*`,
+                `• 20 günlük sefer: *${c.exit20 ? dayIndexToDot(c.exit20) : '-'}*`,
+                `• 30 günlük sefer: *${c.exit30 ? dayIndexToDot(c.exit30) : '-'}*`,
+                `• Tam 90 gün (kesintisiz): *${c.exit90 ? dayIndexToDot(c.exit90) : '-'}*`,
+                `• Hesap tam sıfırlanma: *${dayIndexToDot(c.fullResetDay)}*`,
+                ``,
+                noteLine,
+                `━━━━━━━━━━━━━━━━━━`,
+                `_Hazırlayan: Murat KARACA | Truck Life Turkey_`
+            ].join('\n');
+        }
+
+        function shareWhatsApp() {
+            const text = buildShareText();
+            if (!text) return;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+
+        function copySummary() {
+            const text = buildShareText();
+            if (!text) return;
+
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Rapor kopyalandı! WhatsApp\'a yapıştırabilirsiniz.', 'success');
+            } catch (e) {
+                showToast('Kopyalama başarısız oldu.', 'error');
+            }
+            document.body.removeChild(textarea);
+        }
+    </script>
+</body>
+</html>
+```
